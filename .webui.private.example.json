@@ -1,0 +1,6 @@
+{
+  "base_url": "http://your-lm-studio-host:1234/v1",
+  "api_key": "",
+  "default_model": "",
+  "timeout": 120
+}

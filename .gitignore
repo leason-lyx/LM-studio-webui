@@ -1,0 +1,6 @@
+.venv/
+.uv-cache/
+__pycache__/
+.ruff_cache/
+.DS_Store
+.webui.private.json

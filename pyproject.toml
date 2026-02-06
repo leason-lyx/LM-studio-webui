@@ -1,0 +1,16 @@
+[project]
+name = "llm-webui"
+version = "0.1.0"
+description = "A ChatGPT-style WebUI for remote LM Studio inference services."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.116.1",
+    "httpx>=0.28.1",
+    "uvicorn[standard]>=0.35.0",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.12.8",
+]

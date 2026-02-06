@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LM Studio WebUI</title>
+    <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <div class="bg-orb orb-a"></div>
+    <div class="bg-orb orb-b"></div>
+    <div class="bg-grid"></div>
+
+    <div class="app-shell">
+      <aside class="panel settings-panel">
+        <div class="brand">
+          <p class="brand-tag">Remote Inference</p>
+          <h1>LM Studio WebUI</h1>
+          <p class="brand-subtitle">连接远程模型，像 ChatGPT 一样对话。</p>
+        </div>
+
+        <section class="settings-section">
+          <label for="base-url">服务地址</label>
+          <input
+            id="base-url"
+            type="text"
+            placeholder="http://your-lm-studio-host:1234/v1"
+          />
+          <small class="input-hint">
+            可填写 <code>http://host:1234</code> 或 <code>.../v1</code>，不要填
+            <code>.../v1/chat/completions</code>。
+          </small>
+        </section>
+
+        <section class="settings-section">
+          <label for="api-key">API Key（可选）</label>
+          <input id="api-key" type="password" placeholder="sk-..." />
+          <small class="input-hint">不会写入浏览器本地存储。</small>
+        </section>
+
+        <section class="settings-section">
+          <div class="inline-row model-select-head">
+            <label for="model-select">模型</label>
+            <button id="refresh-models" type="button" class="button ghost button-compact">
+              刷新列表
+            </button>
+          </div>
+          <select id="model-select"></select>
+        </section>
+
+        <section class="settings-section">
+          <label for="system-prompt">System Prompt</label>
+          <textarea
+            id="system-prompt"
+            rows="3"
+            placeholder="你是一个专业助手..."
+          ></textarea>
+        </section>
+
+        <section class="settings-section">
+          <div class="inline-row">
+            <h2>推理参数</h2>
+            <label class="switch">
+              <input id="stream" type="checkbox" checked />
+              <span>流式</span>
+            </label>
+          </div>
+
+          <div class="param-grid">
+            <div class="field">
+              <div class="field-head">
+                <label for="temperature">temperature</label>
+                <output id="temperature-output" for="temperature">0.70</output>
+              </div>
+              <input
+                id="temperature"
+                type="range"
+                min="0"
+                max="2"
+                step="0.01"
+                value="0.7"
+              />
+            </div>
+
+            <div class="field">
+              <div class="field-head">
+                <label for="top-p">top_p</label>
+                <output id="top-p-output" for="top-p">1.00</output>
+              </div>
+              <input
+                id="top-p"
+                type="range"
+                min="0"
+                max="1"
+                step="0.01"
+                value="1"
+              />
+            </div>
+
+            <div class="field">
+              <label for="top-k">top_k</label>
+              <input id="top-k" type="number" min="1" placeholder="留空为默认" />
+            </div>
+
+            <div class="field">
+              <label for="max-tokens">max_tokens</label>
+              <input id="max-tokens" type="number" min="1" value="512" />
+            </div>
+
+            <div class="field">
+              <label for="min-p">min_p</label>
+              <input
+                id="min-p"
+                type="number"
+                min="0"
+                max="1"
+                step="0.01"
+                placeholder="留空为默认"
+              />
+            </div>
+
+            <div class="field">
+              <label for="repeat-penalty">repeat_penalty</label>
+              <input
+                id="repeat-penalty"
+                type="number"
+                min="0"
+                step="0.01"
+                placeholder="留空为默认"
+              />
+            </div>
+
+            <div class="field">
+              <label for="presence-penalty">presence_penalty</label>
+              <input
+                id="presence-penalty"
+                type="number"
+                step="0.01"
+                value="0"
+              />
+            </div>
+
+            <div class="field">
+              <label for="frequency-penalty">frequency_penalty</label>
+              <input
+                id="frequency-penalty"
+                type="number"
+                step="0.01"
+                value="0"
+              />
+            </div>
+
+            <div class="field">
+              <label for="seed">seed</label>
+              <input id="seed" type="number" placeholder="留空为随机" />
+            </div>
+
+            <div class="field">
+              <label for="stop">stop（逗号分隔）</label>
+              <input id="stop" type="text" placeholder="&lt;/s&gt;,###" />
+            </div>
+          </div>
+        </section>
+
+        <div class="settings-actions">
+          <button id="save-settings" type="button" class="button secondary">
+            保存设置
+          </button>
+          <button id="clear-chat" type="button" class="button ghost">
+            清空聊天
+          </button>
+        </div>
+      </aside>
+
+      <main class="panel chat-panel">
+        <header class="chat-header">
+          <div>
+            <p class="status-label">状态</p>
+            <p id="status-text" class="status-pill" data-tone="idle">
+              待连接
+            </p>
+          </div>
+          <button id="new-chat" type="button" class="button ghost">
+            新会话
+          </button>
+        </header>
+
+        <section id="messages" class="messages">
+          <div class="empty-state">
+            <p>输入第一条消息开始对话。</p>
+          </div>
+        </section>
+
+        <form id="chat-form" class="composer">
+          <textarea
+            id="user-input"
+            rows="3"
+            placeholder="输入你的问题，按 Enter 发送，Shift+Enter 换行。"
+          ></textarea>
+          <div class="composer-actions">
+            <span>支持流式输出与参数调整</span>
+            <div class="composer-buttons">
+              <button id="stop-button" type="button" class="button ghost" disabled>
+                停止
+              </button>
+              <button id="send-button" type="submit" class="button primary">
+                发送
+              </button>
+            </div>
+          </div>
+        </form>
+      </main>
+    </div>
+
+    <script type="module" src="/static/app.js"></script>
+  </body>
+</html>
